@@ -1,0 +1,27 @@
+.github/workflows/build.yml
+
+name: Build M5Mp3BT
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: arduino/setup-arduino-cli@v1
+      - name: Install ESP32 platform
+        run: |
+          arduino-cli core update-index --additional-urls https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+          arduino-cli core install m5stack:esp32 --additional-urls https://m5stack.oss-cn-shenzhen.aliyuncs.com/resource/arduino/package_m5stack_index.json
+      - name: Install libraries
+        run: |
+          arduino-cli lib install "M5Cardputer"
+          arduino-cli lib install "ESP8266Audio"
+          arduino-cli lib install "ESP32-A2DP"
+      - name: Compile
+        run: |
+          arduino-cli compile --fqbn m5stack:esp32:m5stack_cardputer --export-binaries M5Mp3_BT
+      - name: Upload artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: M5Mp3BT-firmware
+          path: M5Mp3_BT/build/**/*.bin
